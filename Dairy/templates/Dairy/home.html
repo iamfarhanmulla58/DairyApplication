@@ -1,0 +1,132 @@
+{% extends 'Dairy/base.html' %}
+
+{% block title %}Milk Collection Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-card">
+        <p class="eyebrow">Smart dairy collection</p>
+        <h1>Milk Collection Management</h1>
+        <p class="subtitle">Track morning and night shifts, cattle type, and daily farmer payments in a single digital muster.</p>
+    </div>
+</section>
+
+<section class="dashboard-grid">
+    <div class="panel form-panel">
+        <h2>New Collection Entry</h2>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-grid">
+                {{ form.as_p }}
+            </div>
+            <button type="submit" class="btn-primary">Save Collection</button>
+        </form>
+    </div>
+
+    <div class="panel summary-panel">
+        <h2>Farm Summary</h2>
+        <div class="stat-box">
+            <span>Total Farmers</span>
+            <strong>{{ total_farmers }}</strong>
+        </div>
+        <div class="stat-box">
+            <span>Morning Milk (L)</span>
+            <strong>{{ morning_liters }}</strong>
+        </div>
+        <div class="stat-box">
+            <span>Night Milk (L)</span>
+            <strong>{{ night_liters }}</strong>
+        </div>
+        <div class="stat-box">
+            <span>Cow Milk (L)</span>
+            <strong>{{ cow_liters }}</strong>
+        </div>
+        <div class="stat-box">
+            <span>Buffalo Milk (L)</span>
+            <strong>{{ buffalo_liters }}</strong>
+        </div>
+        <div class="stat-box">
+            <span>Total Bill</span>
+            <strong>₹ {{ total_bill }}</strong>
+        </div>
+    </div>
+</section>
+
+<section class="panel records-panel">
+    <div class="section-heading">
+        <h2>10-Day Muster</h2>
+    </div>
+
+    {% if muster %}
+    <table class="records-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Morning (L)</th>
+                <th>Night (L)</th>
+                <th>Cow (L)</th>
+                <th>Buffalo (L)</th>
+                <th>Total Bill</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for day in muster %}
+            <tr>
+                <td>{{ day.date }}</td>
+                <td>{{ day.morning_liters }}</td>
+                <td>{{ day.night_liters }}</td>
+                <td>{{ day.cow_liters }}</td>
+                <td>{{ day.buffalo_liters }}</td>
+                <td>₹ {{ day.bill }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty-state">No muster data available for the last 10 days.</p>
+    {% endif %}
+</section>
+
+<section id="records" class="panel records-panel">
+    <div class="section-heading">
+        <h2>Recent Milk Entries</h2>
+    </div>
+
+    {% if records %}
+    <table class="records-table">
+        <thead>
+            <tr>
+                <th>Farmer ID</th>
+                <th>Farmer Name</th>
+                <th>Animal</th>
+                <th>Shift</th>
+                <th>Date</th>
+                <th>Milk (L)</th>
+                <th>Fat</th>
+                <th>SNF</th>
+                <th>Rate/L</th>
+                <th>Total Bill</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for record in records %}
+            <tr>
+                <td>{{ record.farmer_id }}</td>
+                <td>{{ record.farmer_name }}</td>
+                <td>{{ record.animal_type }}</td>
+                <td>{{ record.shift }}</td>
+                <td>{{ record.collection_date }}</td>
+                <td>{{ record.milk_liters }}</td>
+                <td>{{ record.fat }}</td>
+                <td>{{ record.snf }}</td>
+                <td>₹ {{ record.rate_per_liter }}</td>
+                <td>₹ {{ record.total_bill }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty-state">No milk collection records yet. Add the first farmer entry above.</p>
+    {% endif %}
+</section>
+{% endblock %}
